@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text, Image, StyleSheet, Pressable, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 const KEY = 'photos';
 
@@ -16,8 +17,8 @@ export default function ProfileScreen() {
       const list = raw ? JSON.parse(raw) : [];
       setCount(list.length);
       if (list.length > 0) {
-        setLast(new Date(list[0].date));                    // plus récente (on fait unshift côté caméra)
-        setFirst(new Date(list[list.length - 1].date));     // plus ancienne
+        setLast(new Date(list[0].date));
+        setFirst(new Date(list[list.length - 1].date));
       } else {
         setLast(null);
         setFirst(null);
@@ -27,100 +28,231 @@ export default function ProfileScreen() {
     }
   }, []);
 
-  // 1) Charger au montage
   useEffect(() => {
     load();
   }, [load]);
 
-  // 2) Recharger à chaque fois que l’onglet redevient visible
   useFocusEffect(
     useCallback(() => {
       load();
     }, [load])
   );
 
-  // 3) Bouton Actualiser déclenche le même chargement + petit feedback
   const onRefresh = async () => {
     await load();
-    // (optionnel) petit retour visuel
-    // Alert.alert('Profil', 'Données mises à jour ');
   };
 
   return (
     <View style={styles.container}>
-      <Image
-        source={{ uri: 'https://i.pravatar.cc/220?img=47' }}
-        style={styles.avatar}
-      />
-      <Text style={styles.name}>Farah</Text>
-      <Text style={styles.info}>Voyageuse passionnée </Text>
-
-      <View style={styles.stats}>
-        <Text style={styles.statText}>
-           <Text style={styles.bold}>Nombre de photos :</Text> {count}
-        </Text>
-        <Text style={styles.statText}>
-           <Text style={styles.bold}>Première photo :</Text> {first ? first.toLocaleString() : '—'}
-        </Text>
-        <Text style={styles.statText}>
-           <Text style={styles.bold}>Dernière photo :</Text> {last ? last.toLocaleString() : '—'}
-        </Text>
+      <View style={styles.header}>
+        <Icon name="account" size={28} color="#0a84ff" />
+        <Text style={styles.title}>Profil Voyageur</Text>
       </View>
 
-      <Pressable style={styles.button} onPress={onRefresh}>
-        <Text style={styles.buttonText}>🔄 Actualiser</Text>
+      <View style={styles.profileSection}>
+        <View style={styles.avatarContainer}>
+          <Image
+            source={{ uri: 'https://i.pravatar.cc/220?img=47' }}
+            style={styles.avatar}
+          />
+          <View style={styles.avatarBadge}>
+            <Icon name="camera" size={16} color="white" />
+          </View>
+        </View>
+        
+        <Text style={styles.name}>Farah</Text>
+        <Text style={styles.bio}>Voyageuse passionnée</Text>
+        
+        <View style={styles.statsContainer}>
+          <View style={styles.statCard}>
+            <Icon name="image-multiple" size={24} color="#0a84ff" />
+            <Text style={styles.statNumber}>{count}</Text>
+            <Text style={styles.statLabel}>Photos</Text>
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.infoSection}>
+        <View style={styles.infoCard}>
+          <View style={styles.infoHeader}>
+            <Icon name="calendar-clock" size={20} color="#8e8e93" />
+            <Text style={styles.infoTitle}>Historique</Text>
+          </View>
+          
+          <View style={styles.infoRow}>
+            <Icon name="calendar-start" size={16} color="#8e8e93" />
+            <Text style={styles.infoLabel}>Première photo :</Text>
+            <Text style={styles.infoValue}>
+              {first ? first.toLocaleDateString() : '—'}
+            </Text>
+          </View>
+          
+          <View style={styles.infoRow}>
+            <Icon name="calendar-end" size={16} color="#8e8e93" />
+            <Text style={styles.infoLabel}>Dernière photo :</Text>
+            <Text style={styles.infoValue}>
+              {last ? last.toLocaleDateString() : '—'}
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      <Pressable style={styles.refreshButton} onPress={onRefresh}>
+        <Icon name="refresh" size={20} color="white" />
+        <Text style={styles.refreshText}>Actualiser</Text>
       </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  bold: { fontWeight: '700' },
   container: {
     flex: 1,
+    backgroundColor: '#f8f9fa',
+  },
+  header: {
     alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#da09cfff',
-    padding: 20,
-    gap: 12,
+    paddingTop: 60,
+    paddingBottom: 20,
+    backgroundColor: 'white',
+    borderBottomWidth: 1,
+    borderBottomColor: '#e5e5e7',
   },
-  avatar: {
-    width: 220,
-    height: 220,
-    borderRadius: 110,
-    marginBottom: 20,
-  },
-  name: {
-    fontSize: 26,
+  title: {
+    fontSize: 24,
     fontWeight: 'bold',
-    marginBottom: 8,
-    color: '#fff',
+    color: '#1c1c1e',
+    marginTop: 8,
   },
-  info: {
-    fontSize: 18,
-    color: '#eee',
+  profileSection: {
+    alignItems: 'center',
+    paddingVertical: 30,
+    backgroundColor: 'white',
     marginBottom: 16,
   },
-  stats: {
-    width: '100%',
-    backgroundColor: '#fff',
-    padding: 16,
-    borderRadius: 12,
-    marginVertical: 12,
+  avatarContainer: {
+    position: 'relative',
+    marginBottom: 16,
   },
-  statText: {
-    fontSize: 16,
-    marginBottom: 6,
+  avatar: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    borderWidth: 4,
+    borderColor: '#0a84ff',
   },
-  button: {
+  avatarBadge: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
     backgroundColor: '#0a84ff',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 8,
+    borderRadius: 20,
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 3,
+    borderColor: 'white',
   },
-  buttonText: {
-    color: 'white',
+  name: {
+    fontSize: 28,
     fontWeight: 'bold',
+    color: '#1c1c1e',
+    marginBottom: 8,
+  },
+  bio: {
     fontSize: 16,
+    color: '#8e8e93',
+    marginBottom: 24,
+  },
+  statsContainer: {
+    flexDirection: 'row',
+    gap: 20,
+  },
+  statCard: {
+    alignItems: 'center',
+    backgroundColor: '#f8f9fa',
+    paddingHorizontal: 24,
+    paddingVertical: 16,
+    borderRadius: 12,
+    minWidth: 100,
+  },
+  statNumber: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#0a84ff',
+    marginTop: 4,
+  },
+  statLabel: {
+    fontSize: 14,
+    color: '#8e8e93',
+    marginTop: 2,
+  },
+  infoSection: {
+    paddingHorizontal: 16,
+    marginBottom: 20,
+  },
+  infoCard: {
+    backgroundColor: 'white',
+    borderRadius: 16,
+    padding: 20,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  infoHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  infoTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#1c1c1e',
+    marginLeft: 8,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  infoLabel: {
+    fontSize: 14,
+    color: '#8e8e93',
+    marginLeft: 8,
+    flex: 1,
+  },
+  infoValue: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#1c1c1e',
+  },
+  refreshButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#0a84ff',
+    marginHorizontal: 16,
+    paddingVertical: 16,
+    borderRadius: 12,
+    gap: 8,
+    shadowColor: '#0a84ff',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  refreshText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: '600',
   },
 });

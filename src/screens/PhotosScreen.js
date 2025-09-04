@@ -1,7 +1,8 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, FlatList, Image, Pressable, Alert } from 'react-native';
+import { View, Text, FlatList, Image, Pressable, Alert, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 const KEY = 'photos';
 
@@ -25,10 +26,9 @@ export default function PhotosScreen() {
   const load = useCallback(async () => {
     const list = await readPhotos();
     setItems(list);
-    console.log('Photos chargées:', list.length); // visible dans la console Metro
+    console.log('Photos chargées:', list.length);
   }, []);
 
-  // Recharge quand on entre sur l’onglet
   useFocusEffect(
     useCallback(() => {
       load();
@@ -66,37 +66,50 @@ export default function PhotosScreen() {
   };
 
   const renderItem = ({ item }) => (
-    <View style={{ marginBottom: 16, borderRadius: 12, overflow: 'hidden', backgroundColor: '#f5f5f5' }}>
-      <Image source={{ uri: item.uri }} style={{ width: '100%', height: 220 }} />
-      <View style={{ padding: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <View>
-          <Text style={{ fontWeight: '600' }}>{new Date(item.date).toLocaleString()}</Text>
-          <Text style={{ opacity: 0.7 }}>
-            Lat: {item?.coords?.lat?.toFixed?.(4)}   Lon: {item?.coords?.lon?.toFixed?.(4)}
-          </Text>
+    <View style={styles.photoCard}>
+      <Image source={{ uri: item.uri }} style={styles.photoImage} />
+      <View style={styles.photoInfo}>
+        <View style={styles.photoDetails}>
+          <View style={styles.dateContainer}>
+            <Icon name="calendar" size={16} color="#8e8e93" />
+            <Text style={styles.dateText}>{new Date(item.date).toLocaleString()}</Text>
+          </View>
+          <View style={styles.locationContainer}>
+            <Icon name="map-marker" size={16} color="#8e8e93" />
+            <Text style={styles.locationText}>
+              {item?.coords?.lat?.toFixed?.(4)}, {item?.coords?.lon?.toFixed?.(4)}
+            </Text>
+          </View>
         </View>
         <Pressable
           onPress={() => deleteOne(item.id)}
-          style={{ backgroundColor: '#ef4444', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 8 }}
+          style={styles.deleteButton}
         >
-          <Text style={{ color: 'white', fontWeight: '700' }}>Supprimer</Text>
+          <Icon name="delete" size={20} color="white" />
         </Pressable>
       </View>
     </View>
   );
 
   return (
-    <View style={{ flex: 1, padding: 16 }}>
-      {/* Petit compteur visuel pour debug */}
-      <Text style={{ marginBottom: 8, opacity: 0.7 }}>Total photos: {items.length}</Text>
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Icon name="image-multiple" size={28} color="#0a84ff" />
+        <Text style={styles.title}>Mes Photos</Text>
+        <Text style={styles.subtitle}>{items.length} photo{items.length !== 1 ? 's' : ''}</Text>
+      </View>
 
       <FlatList
         data={items}
         keyExtractor={(it) => String(it.id ?? it.uri)}
         renderItem={renderItem}
+        contentContainerStyle={styles.listContainer}
+        showsVerticalScrollIndicator={false}
         ListEmptyComponent={
-          <View style={{ flex: 1, alignItems: 'center', marginTop: 60 }}>
-            <Text>Aucune photo enregistrée pour l’instant.</Text>
+          <View style={styles.emptyState}>
+            <Icon name="image-outline" size={80} color="#c7c7cc" />
+            <Text style={styles.emptyText}>Aucune photo enregistrée</Text>
+            <Text style={styles.emptySubtext}>Prenez des photos depuis l'onglet Caméra</Text>
           </View>
         }
       />
@@ -104,12 +117,146 @@ export default function PhotosScreen() {
       {items.length > 0 && (
         <Pressable
           onPress={clearAll}
-          style={{ position: 'absolute', right: 16, bottom: 16, backgroundColor: '#ef4444',
-                   paddingVertical: 12, paddingHorizontal: 16, borderRadius: 999 }}
+          style={styles.clearAllButton}
         >
-          <Text style={{ color: 'white', fontWeight: '700' }}>Tout effacer</Text>
+          <Icon name="delete-sweep" size={20} color="white" />
+          <Text style={styles.clearAllText}>Tout effacer</Text>
         </Pressable>
       )}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f8f9fa',
+  },
+  header: {
+    alignItems: 'center',
+    paddingTop: 60,
+    paddingBottom: 20,
+    backgroundColor: 'white',
+    borderBottomWidth: 1,
+    borderBottomColor: '#e5e5e7',
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#1c1c1e',
+    marginTop: 8,
+  },
+  subtitle: {
+    fontSize: 16,
+    color: '#8e8e93',
+    marginTop: 4,
+  },
+  listContainer: {
+    padding: 16,
+  },
+  photoCard: {
+    backgroundColor: 'white',
+    borderRadius: 16,
+    marginBottom: 16,
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  photoImage: {
+    width: '100%',
+    height: 250,
+    resizeMode: 'cover',
+  },
+  photoInfo: {
+    padding: 16,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  photoDetails: {
+    flex: 1,
+  },
+  dateContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  dateText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#1c1c1e',
+    marginLeft: 6,
+  },
+  locationContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  locationText: {
+    fontSize: 14,
+    color: '#8e8e93',
+    marginLeft: 6,
+  },
+  deleteButton: {
+    backgroundColor: '#ef4444',
+    padding: 12,
+    borderRadius: 12,
+    shadowColor: '#ef4444',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 4,
+  },
+  emptyState: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 60,
+  },
+  emptyText: {
+    fontSize: 18,
+    color: '#8e8e93',
+    marginTop: 16,
+    fontWeight: '500',
+  },
+  emptySubtext: {
+    fontSize: 14,
+    color: '#c7c7cc',
+    marginTop: 8,
+    textAlign: 'center',
+    paddingHorizontal: 20,
+  },
+  clearAllButton: {
+    position: 'absolute',
+    right: 16,
+    bottom: 16,
+    backgroundColor: '#ef4444',
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 25,
+    gap: 6,
+    shadowColor: '#ef4444',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  clearAllText: {
+    color: 'white',
+    fontWeight: '600',
+    fontSize: 14,
+  },
+});

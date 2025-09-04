@@ -8,10 +8,15 @@ import {
   PermissionsAndroid,
   Platform,
   Alert,
+  StyleSheet,
+  Dimensions,
 } from 'react-native';
 import { launchCamera } from 'react-native-image-picker';
 import Geolocation from '@react-native-community/geolocation';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+
+const { width, height } = Dimensions.get('window');
 
 /** Demande les permissions Caméra + Localisation (fine + coarse) */
 async function requestPermissions() {
@@ -127,18 +132,173 @@ export default function CameraScreen() {
   };
 
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 16 }}>
-      {preview ? (
-        <Image source={{ uri: preview }} style={{ width: 260, height: 380, borderRadius: 12 }} />
-      ) : (
-        <Text style={{ opacity: 0.7 }}>Aucune photo pour l’instant</Text>
-      )}
-      <Pressable
-        onPress={takePhoto}
-        style={{ backgroundColor: '#0a84ff', paddingVertical: 12, paddingHorizontal: 20, borderRadius: 8 }}
-      >
-        <Text style={{ color: 'white', fontWeight: '600' }}>📷 Prendre une photo</Text>
-      </Pressable>
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <View style={styles.iconContainer}>
+          <Icon name="camera" size={32} color="#0a84ff" />
+          <Text style={styles.iconFallback}>📷</Text>
+        </View>
+        <Text style={styles.title}>Journal de Voyage</Text>
+        <Text style={styles.subtitle}>Capturez vos moments</Text>
+      </View>
+
+      <View style={styles.previewContainer}>
+        {preview ? (
+          <View style={styles.imageContainer}>
+            <Image source={{ uri: preview }} style={styles.previewImage} />
+            <View style={styles.imageOverlay}>
+              <View style={styles.iconContainer}>
+                <Icon name="check-circle" size={24} color="#34c759" />
+                <Text style={styles.iconFallback}>✅</Text>
+              </View>
+              <Text style={styles.successText}>Photo enregistrée</Text>
+            </View>
+          </View>
+        ) : (
+          <View style={styles.emptyState}>
+            <View style={styles.iconContainer}>
+              <Icon name="camera-outline" size={80} color="#c7c7cc" />
+              <Text style={styles.iconFallback}>📷</Text>
+            </View>
+            <Text style={styles.emptyText}>Aucune photo pour l'instant</Text>
+            <Text style={styles.emptySubtext}>Prenez votre première photo pour commencer</Text>
+          </View>
+        )}
+      </View>
+
+      <View style={styles.buttonContainer}>
+        <Pressable onPress={takePhoto} style={styles.cameraButton}>
+          <View style={styles.iconContainer}>
+            <Icon name="camera" size={28} color="white" />
+            <Text style={styles.iconFallback}>📷</Text>
+          </View>
+          <Text style={styles.buttonText}>Prendre une photo</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f8f9fa',
+  },
+  header: {
+    alignItems: 'center',
+    paddingTop: 60,
+    paddingBottom: 30,
+    backgroundColor: 'white',
+    borderBottomWidth: 1,
+    borderBottomColor: '#e5e5e7',
+  },
+  iconContainer: {
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconFallback: {
+    position: 'absolute',
+    fontSize: 12,
+    opacity: 0.3,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#1c1c1e',
+    marginTop: 8,
+  },
+  subtitle: {
+    fontSize: 16,
+    color: '#8e8e93',
+    marginTop: 4,
+  },
+  previewContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  imageContainer: {
+    position: 'relative',
+    borderRadius: 16,
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  previewImage: {
+    width: width * 0.8,
+    height: height * 0.4,
+    borderRadius: 16,
+  },
+  imageOverlay: {
+    position: 'absolute',
+    top: 16,
+    right: 16,
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  successText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#34c759',
+  },
+  emptyState: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 40,
+  },
+  emptyText: {
+    fontSize: 18,
+    color: '#8e8e93',
+    marginTop: 16,
+    fontWeight: '500',
+  },
+  emptySubtext: {
+    fontSize: 14,
+    color: '#c7c7cc',
+    marginTop: 8,
+    textAlign: 'center',
+    paddingHorizontal: 20,
+  },
+  buttonContainer: {
+    padding: 20,
+    backgroundColor: 'white',
+    borderTopWidth: 1,
+    borderTopColor: '#e5e5e7',
+  },
+  cameraButton: {
+    backgroundColor: '#0a84ff',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 16,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+    gap: 8,
+    shadowColor: '#0a84ff',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  buttonText: {
+    color: 'white',
+    fontSize: 18,
+    fontWeight: '600',
+  },
+});
